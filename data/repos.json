@@ -40,6 +40,17 @@
   "pushed": "2026-09-23"
  },
  {
+  "repo": "history-run-moviedb",
+  "description": "",
+  "language": "JavaScript",
+  "topics": [],
+  "url": "https://github.com/normannormalmann/history-run-moviedb",
+  "homepage": "https://normannormalmann.github.io/history-run-moviedb/",
+  "fork": false,
+  "created": "2026-12-22",
+  "pushed": "2026-12-24"
+ },
+ {
   "repo": "hubspot-skills",
   "description": "Claude Skills for HubSpot – build, test and auto-enroll Sales Hub sequences (EN + DE)",
   "language": "",
@@ -98,7 +109,7 @@
   "homepage": "https://normannormalmann.github.io",
   "fork": false,
   "created": "2026-11-24",
-  "pushed": "2026-12-21"
+  "pushed": "2026-12-22"
  },
  {
   "repo": "streambert-german",
@@ -145,7 +156,7 @@
   "homepage": "",
   "fork": false,
   "created": "2026-03-10",
-  "pushed": "2026-12-22"
+  "pushed": "2026-12-29"
  },
  {
   "repo": "winget-pkgs",
