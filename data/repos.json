@@ -1,16 +1,5 @@
 [
  {
-  "repo": "awesome-claude-skills",
-  "description": "A curated list of awesome Claude Skills, resources, and tools for customizing Claude AI workflows",
-  "language": "",
-  "topics": [],
-  "url": "https://github.com/normannormalmann/awesome-claude-skills",
-  "homepage": "",
-  "fork": true,
-  "created": "2026-10-22",
-  "pushed": "2026-10-27"
- },
- {
   "repo": "Claude-Motionreel-Generator-CMG",
   "description": "Ein-Klick-Installer für ein KI-Motion-Design-Studio mit Claude Code (Windows, macOS, Linux)",
   "language": "Python",
@@ -112,17 +101,6 @@
   "pushed": "2026-12-31"
  },
  {
-  "repo": "streambert-german",
-  "description": "A cross-platform Electron Desktop App to stream and download any Movie, TV Series or Anime in the World. Zero Ads and Tracking implementing german streams",
-  "language": "JavaScript",
-  "topics": [],
-  "url": "https://github.com/normannormalmann/streambert-german",
-  "homepage": "",
-  "fork": true,
-  "created": "2026-05-20",
-  "pushed": "2026-08-20"
- },
- {
   "repo": "timebutler_auto",
   "description": "Auto-login for Timebutler Timetracking-Website via Playwright.",
   "language": "Python",
@@ -157,16 +135,5 @@
   "fork": false,
   "created": "2026-03-10",
   "pushed": "2026-12-30"
- },
- {
-  "repo": "winget-pkgs",
-  "description": "The Microsoft community Windows Package Manager manifest repository",
-  "language": "",
-  "topics": [],
-  "url": "https://github.com/normannormalmann/winget-pkgs",
-  "homepage": "",
-  "fork": true,
-  "created": "2026-10-27",
-  "pushed": "2026-10-27"
  }
 ]
