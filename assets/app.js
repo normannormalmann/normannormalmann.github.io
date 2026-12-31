@@ -75,11 +75,16 @@
       fetchText('data/meta.json').then(JSON.parse),
     ]);
     const data = Object.fromEntries(csvNames.map((n, i) => [n, csvs[i]]));
-    return { ...data, info, meta, deltas: assetDeltas(data.assets), ...dateBounds(data) };
+    const bounds = dateBounds(data);
+    return { ...data, info, meta, deltas: assetDeltas(data.assets, bounds.firstSnapshot), gaps: snapshotGaps(data.repos, bounds), ...bounds };
   }
 
-  /** Daily new downloads per asset = difference between consecutive running totals. */
-  function assetDeltas(assets) {
+  /**
+   * Daily new downloads per asset = difference between consecutive running totals.
+   * An asset that first shows up after the recording started was released in between,
+   * so its first total counts as new downloads too.
+   */
+  function assetDeltas(assets, firstSnapshot) {
     const series = new Map();
     assets.forEach((a) => {
       const key = `${a.repo}\u0000${a.tag}\u0000${a.asset}`;
@@ -89,8 +94,9 @@
     const out = [];
     series.forEach((rows) => {
       const sorted = [...rows].sort((x, y) => x.date.localeCompare(y.date));
-      sorted.slice(1).forEach((r, i) => {
-        const delta = Math.max(0, num(r.downloads) - num(sorted[i].downloads));
+      sorted.forEach((r, i) => {
+        if (i === 0 && r.date === firstSnapshot) return;
+        const delta = Math.max(0, num(r.downloads) - (i ? num(sorted[i - 1].downloads) : 0));
         if (delta) out.push({ date: r.date, repo: r.repo, kind: r.kind, delta });
       });
     });
@@ -100,19 +106,33 @@
   function dateBounds(data) {
     const dates = [...data.traffic, ...data.repos].map((r) => r.date).sort();
     const snaps = data.repos.map((r) => r.date).sort();
-    return { first: dates[0], last: dates[dates.length - 1], firstSnapshot: snaps[0], lastSnapshot: snaps[snaps.length - 1] };
+    const traffic = data.traffic.map((r) => r.date).sort();
+    return { first: dates[0], last: dates[dates.length - 1], lastTraffic: traffic[traffic.length - 1], firstSnapshot: snaps[0], lastSnapshot: snaps[snaps.length - 1] };
+  }
+
+  /** Consecutive days without a snapshot, as [firstDay, lastDay] pairs. */
+  function snapshotGaps(repos, { firstSnapshot, lastSnapshot }) {
+    const known = new Set(repos.map((r) => r.date));
+    return days(firstSnapshot, lastSnapshot).filter((d) => !known.has(d)).reduce((gaps, d) => {
+      const prev = gaps[gaps.length - 1];
+      if (prev && addDays(prev[1], 1) === d) prev[1] = d;
+      else gaps.push([d, d]);
+      return gaps;
+    }, []);
   }
 
   const byRepo = (rows) => (state.repo ? rows.filter((r) => r.repo === state.repo) : rows);
   const inRange = (rows, start, end) => rows.filter((r) => r.date >= start && r.date <= end);
   const latest = (rows) => rows.filter((r) => r.date === db.lastSnapshot);
 
-  function range() {
-    const end = db.last;
+  function range(end = db.last) {
     const wanted = state.days ? addDays(end, 1 - state.days) : db.first;
     const start = wanted < db.first ? db.first : wanted;
     return { start, end, prevStart: state.days ? addDays(start, -state.days) : null, prevEnd: addDays(start, -1) };
   }
+
+  /** GitHub reports traffic only up to the previous day, so traffic periods end there. */
+  const trafficRange = () => range(db.lastTraffic);
 
   /** Value of a per-day snapshot series on the first recorded day >= date. */
   function snapshotAt(rows, date, key) {
@@ -179,7 +199,7 @@
 
   function renderProjects() {
     const snap = latest(db.repos);
-    const window = days(addDays(db.last, 1 - SPARK_DAYS), db.last);
+    const window = days(addDays(db.lastTraffic, 1 - SPARK_DAYS), db.lastTraffic);
     const items = db.info.filter((r) => !r.fork).map((r) => {
       const s = snap.find((x) => x.repo === r.repo) || {};
       const traffic = db.traffic.filter((t) => t.repo === r.repo);
@@ -238,12 +258,13 @@
 
   function renderKpis() {
     const r = range();
+    const tr = trafficRange();
     const traffic = byRepo(db.traffic);
     const deltas = byRepo(db.deltas);
     const repos = byRepo(db.repos);
     const snap = latest(repos);
-    const views = periodSum(traffic, 'views', r);
-    const clones = periodSum(traffic, 'clones', r);
+    const views = periodSum(traffic, 'views', tr);
+    const clones = periodSum(traffic, 'clones', tr);
     const kindSum = (kind) => periodSum(deltas.filter((d) => d.kind === kind), 'delta', r);
     const installs = kindSum('install');
     const updates = kindSum('update_check');
@@ -269,6 +290,12 @@
       el('span', { class: 'value', text: fmt(t.value) }),
       el('span', { class: `delta ${t.cls || ''}`, text: t.sub || t.text }),
     ])));
+  }
+
+  function renderGapNote() {
+    const { start, end } = range();
+    const gaps = db.gaps.filter(([a, b]) => b >= start && a <= end).map(([a, b]) => (a === b ? shortDate(a) : `${shortDate(a)}–${shortDate(b)}`));
+    $('#gap-note').textContent = gaps.length ? `Ohne Messung: ${gaps.join(', ')} Die Downloads dieser Tage stehen gesammelt am nächsten Messtag.` : '';
   }
 
   // ---------- charts ----------
@@ -369,7 +396,7 @@
   }
 
   function renderRepoTable() {
-    const r = range();
+    const r = trafficRange();
     const snap = latest(db.repos);
     const traffic = inRange(db.traffic, r.start, r.end);
     const rows = db.info.map((i) => {
@@ -399,8 +426,9 @@
     const t = chartDefaults();
     const r = range();
     renderKpis();
+    renderGapNote();
     renderDownloadsChart(t, r);
-    renderTrafficChart(t, r);
+    renderTrafficChart(t, trafficRange());
     renderReleaseChart(t);
     renderStarsChart(t, r);
     renderWindowTables();
@@ -420,7 +448,7 @@
     initControls();
     if (typeof Chart === 'undefined') {
       $('#data-note').textContent += ' Die Diagramm-Bibliothek ließ sich nicht laden, Tabellen und Kennzahlen sind trotzdem aktuell.';
-      renderKpis(); renderWindowTables(); renderRepoTable();
+      renderKpis(); renderGapNote(); renderWindowTables(); renderRepoTable();
       return;
     }
     render();
