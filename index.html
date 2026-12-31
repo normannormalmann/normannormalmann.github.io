@@ -7,10 +7,10 @@
   <meta name="description" content="Open-Source-Projekte von Norman Schönherr aus Dresden: Desktop-Apps, KI-Workflows mit Claude und Automatisierung. Mit Live-Statistik zu Downloads, Updates und Traffic.">
   <meta property="og:title" content="Norman Schönherr · Projekte & Statistik">
   <meta property="og:description" content="Desktop-Apps, KI-Workflows und Automatisierung. Mit Live-Statistik.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://normannormalmann.github.io/">
+  <link rel="canonical" href="https://normannormalmann.github.io/">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%238957e5'/><text x='16' y='22' font-size='16' font-family='monospace' text-anchor='middle' fill='white'>NS</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
   <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -18,18 +18,18 @@
 
   <header class="hero">
     <div class="wrap hero-inner">
-      <p class="eyebrow mono">~/dresden $ whoami</p>
+      <p class="eyebrow">Sales Automation & Development · Dresden</p>
       <h1>Norman Schönherr</h1>
-      <p class="tagline">Ich baue Tools, die nerviges Zeug automatisieren: Desktop-Apps, KI-Workflows mit Claude und kleine Helfer für jeden Tag.</p>
+      <p class="tagline">Ich entwickle Software, die Arbeit abnimmt: Desktop-Apps, KI-Workflows mit Claude und Automatisierungen rund um HubSpot und n8n.</p>
       <nav class="links" aria-label="Profile">
-        <a class="btn primary" href="https://github.com/normannormalmann">GitHub</a>
-        <a class="btn" href="https://normanschoenherr.de">normanschoenherr.de</a>
-        <a class="btn" href="https://buymeacoffee.com/normanschou">Buy me a coffee</a>
+        <a class="btn primary" href="https://normanschoenherr.de/600/">Kontakt</a>
+        <a class="btn" href="https://github.com/normannormalmann">GitHub</a>
+        <a class="btn" href="https://normanschoenherr.de">Website</a>
       </nav>
       <dl class="hero-stats" id="hero-stats" aria-live="polite">
-        <div><dt>Installationen</dt><dd class="mono" data-hero="installs">–</dd></div>
-        <div><dt>Update-Anfragen</dt><dd class="mono" data-hero="updates">–</dd></div>
-        <div><dt>Öffentliche Repos</dt><dd class="mono" data-hero="repos">–</dd></div>
+        <div><dt>Downloads</dt><dd class="mono" data-hero="installs">–</dd></div>
+        <div><dt>Update-Checks</dt><dd class="mono" data-hero="updates">–</dd></div>
+        <div><dt>Eigene Repos</dt><dd class="mono" data-hero="repos">–</dd></div>
         <div><dt>Sterne</dt><dd class="mono" data-hero="stars">–</dd></div>
       </dl>
     </div>
@@ -39,7 +39,7 @@
     <section class="wrap section" id="projects" aria-labelledby="projects-h">
       <div class="section-head">
         <h2 id="projects-h">Projekte</h2>
-        <p class="muted">Eigene Repositories, sortiert nach Nutzung. Die Linie zeigt die Seitenaufrufe der letzten 30 Tage.</p>
+        <p class="muted">Open Source, sortiert nach Nutzung.</p>
       </div>
       <div class="cards" id="project-cards"></div>
     </section>
@@ -107,16 +107,16 @@
       </div>
 
       <article class="panel">
-        <h3>Alle Repositories</h3>
+        <h3>Eigene Repositories</h3>
         <p class="muted small">Aufrufe und Klone im gewählten Zeitraum, sonst Gesamtstand. Klick auf eine Spalte sortiert.</p>
-        <div class="table-wrap">
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Tabelle der Repositories">
           <table id="table-repos" class="sortable">
             <thead><tr>
               <th data-key="repo">Repository</th>
               <th data-key="stars">Sterne</th>
               <th data-key="views">Aufrufe</th>
               <th data-key="clones">Klone</th>
-              <th data-key="installs">Installationen</th>
+              <th data-key="installs">Downloads</th>
               <th data-key="update_checks">Update-Checks</th>
               <th data-key="pull_requests">PRs</th>
               <th data-key="pushed">Letzter Push</th>
@@ -130,7 +130,7 @@
         <summary>Wie werden die Zahlen erhoben?</summary>
         <ul>
           <li>Ein GitHub-Workflow ruft jeden Morgen die GitHub-API ab und hängt die Werte an CSV-Dateien im Ordner <a href="https://github.com/normannormalmann/normannormalmann.github.io/tree/main/data"><code>data/</code></a> an.</li>
-          <li><b>Installationen</b> sind Downloads von Installer-Dateien (.exe, .AppImage usw.). <b>Update-Checks</b> sind Abrufe der Datei <code>latest.yml</code>, mit der installierte Apps nach neuen Versionen fragen.</li>
+          <li><b>Downloads</b> zählen Installer-Dateien (.exe, .AppImage usw.), nicht einzelne Nutzer. <b>Update-Checks</b> sind Abrufe der Datei <code>latest.yml</code>, mit der installierte Apps nach neuen Versionen fragen.</li>
           <li>GitHub liefert Downloads nur als Gesamtzähler. Die Werte pro Tag sind die Differenz zwischen zwei Tagesständen und gibt es erst ab Beginn der Aufzeichnung.</li>
           <li>Aufrufe und Klone speichert GitHub nur 14 Tage. Ab Beginn der Aufzeichnung bleiben sie hier dauerhaft erhalten. Klone enthalten auch automatische Klone durch CI und Bots.</li>
         </ul>
@@ -140,10 +140,11 @@
 
   <footer class="wrap footer muted small">
     <span>© Norman Schönherr · Dresden</span>
+    <nav class="footer-links" aria-label="Rechtliches und Unterstützung"><a href="https://normanschoenherr.de/800/">Impressum</a><a href="https://buymeacoffee.com/normanschou">Buy me a coffee</a></nav>
     <span id="updated">–</span>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="assets/vendor/chart-4.4.1.umd.js"></script>
   <script src="assets/app.js"></script>
 </body>
 </html>

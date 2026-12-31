@@ -1,0 +1,30 @@
+{
+  "ultrastar-dlh": {
+    "title": "UltraStar – Dirty Little Helper",
+    "description": "Desktop-App, die eine UltraStar-Karaoke-Sammlung aufbaut, pflegt und durchsuchbar macht. Fehlt ein Lied in der Datenbank, erstellt eine KI die Karaoke-Noten aus der Aufnahme."
+  },
+  "Claude-Motionreel-Generator-CMG": {
+    "title": "Claude Motionreel Generator",
+    "description": "Studio für Motion-Design-Videos: Video in normalen Worten beschreiben, Claude baut die Animation und rendert ein MP4. Für Windows, macOS und Linux."
+  },
+  "Claude-Multiverse": {
+    "title": "Claude Multiverse",
+    "description": "Mehrere isolierte Claude-Desktop-Instanzen nebeneinander, z. B. Arbeit und Privat, ohne ständiges Ab- und Anmelden."
+  },
+  "meta-ads-mcp-secure-launcher": {
+    "title": "Meta Ads MCP Secure Launcher",
+    "description": "Gehärteter Launcher für den Meta-Ads-MCP: Zugangsdaten im Windows Credential Manager, Token-Maskierung in Logs, Schreibschutz für Budgets."
+  },
+  "hubspot-skills": {
+    "title": "HubSpot Skills für Claude",
+    "description": "Claude Skills, die HubSpot-Sequenzen bauen, testen und Kontakte automatisch einschreiben."
+  },
+  "timebutler_auto": {
+    "title": "Timebutler Auto",
+    "description": "Automatisiert die Zeiterfassung in Timebutler, lokal im Büro-WLAN oder ganztägig per n8n."
+  },
+  "history-run-moviedb": {
+    "title": "Filmzeitreise",
+    "description": "Die Geschichte der Welt in Spielfilmen und Serien, mit historischer Einordnung und persönlicher Merkliste."
+  }
+}

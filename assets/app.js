@@ -5,6 +5,9 @@
   const DAY_MS = 86400000;
   const TOP_ROWS = 10;
   const SPARK_DAYS = 30;
+  const SPARK_MIN_VIEWS = 10;
+  const META_REPOS = new Set(['normannormalmann', 'normannormalmann.github.io']);
+  const REFERRER_ALIAS = { 'com.reddit.frontpage': 'reddit.com', 'search.brave.com': 'Brave' };
   const nf = new Intl.NumberFormat('de-DE');
   const df = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
   const state = { repo: '', days: 30, sort: { key: 'installs', dir: -1 } };
@@ -69,14 +72,18 @@
   // ---------- data ----------
   async function loadData() {
     const csvNames = ['traffic', 'repos', 'assets', 'referrers', 'paths', 'profile'];
-    const [csvs, info, meta] = await Promise.all([
+    const [csvs, allInfo, meta, copy] = await Promise.all([
       Promise.all(csvNames.map((n) => fetchText(`data/${n}.csv`).then(parseCSV))),
       fetchText('data/repos.json').then(JSON.parse),
       fetchText('data/meta.json').then(JSON.parse),
+      fetchText('assets/projects.json').then(JSON.parse),
     ]);
-    const data = Object.fromEntries(csvNames.map((n, i) => [n, csvs[i]]));
+    // Forks are other people's projects: keep them out of every number, chart and table.
+    const info = allInfo.filter((r) => !r.fork);
+    const own = new Set(info.map((r) => r.repo));
+    const data = Object.fromEntries(csvNames.map((n, i) => [n, csvs[i].filter((r) => !('repo' in r) || own.has(r.repo))]));
     const bounds = dateBounds(data);
-    return { ...data, info, meta, deltas: assetDeltas(data.assets, bounds.firstSnapshot), gaps: snapshotGaps(data.repos, bounds), ...bounds };
+    return { ...data, info, copy, meta, deltas: assetDeltas(data.assets, bounds.firstSnapshot), gaps: snapshotGaps(data.repos, bounds), ...bounds };
   }
 
   /**
@@ -200,7 +207,7 @@
   function renderProjects() {
     const snap = latest(db.repos);
     const window = days(addDays(db.lastTraffic, 1 - SPARK_DAYS), db.lastTraffic);
-    const items = db.info.filter((r) => !r.fork).map((r) => {
+    const items = db.info.filter((r) => db.copy[r.repo] || !META_REPOS.has(r.repo)).map((r) => {
       const s = snap.find((x) => x.repo === r.repo) || {};
       const traffic = db.traffic.filter((t) => t.repo === r.repo);
       const views = window.map((d) => num(traffic.find((t) => t.date === d)?.views));
@@ -208,20 +215,22 @@
     }).sort((a, b) => num(b.s.release_downloads) - num(a.s.release_downloads) || b.views30 - a.views30 || b.pushed.localeCompare(a.pushed));
 
     $('#project-cards').replaceChildren(...items.map((r) => {
+      const title = db.copy[r.repo]?.title || r.repo;
       const chips = el('div', { class: 'chips' }, [r.language, ...r.topics.slice(0, 3)].filter(Boolean).map((t) => el('span', { class: 'chip', text: t })));
       const meta = el('div', { class: 'meta' });
-      [['★', r.s.stars], ['Installationen', r.s.installs], ['Aufrufe 30 T', r.views30]]
-        .filter(([, v]) => v !== undefined)
+      [['Downloads', r.s.installs], [num(r.s.stars) === 1 ? 'Stern' : 'Sterne', r.s.stars], ['Aufrufe in 30 Tagen', r.views30]]
+        .filter(([, v]) => num(v) > 0)
         .forEach(([label, v]) => meta.append(el('span', {}, [el('b', { text: fmt(num(v)) }), ' ' + label])));
-      const link = /^https:\/\//.test(r.url) ? el('a', { href: r.url, text: r.repo }) : el('span', { text: r.repo });
-      return el('article', { class: 'card' }, [el('h3', {}, [link]), el('p', { text: r.description || 'Ohne Beschreibung' }), chips, meta, sparkline(r.views)]);
+      const link = /^https:\/\//.test(r.url) ? el('a', { href: r.url, text: title }) : el('span', { text: title });
+      const demo = /^https:\/\//.test(r.homepage) ? [el('a', { class: 'demo', href: r.homepage, text: 'Live ansehen' })] : [];
+      return el('article', { class: 'card' }, [el('h3', {}, [link]), el('p', { text: db.copy[r.repo]?.description || r.description }), chips, ...demo, ...(meta.childElementCount ? [meta] : []), ...(r.views30 >= SPARK_MIN_VIEWS ? [sparkline(r.views)] : [])]);
     }));
   }
 
   // ---------- controls ----------
   function initControls() {
     const sel = $('#repo-select');
-    [...db.info].sort((a, b) => a.repo.localeCompare(b.repo)).forEach((r) => sel.append(new Option(r.repo + (r.fork ? ' (Fork)' : ''), r.repo)));
+    [...db.info].sort((a, b) => a.repo.localeCompare(b.repo)).forEach((r) => sel.append(new Option(r.repo, r.repo)));
     sel.addEventListener('change', () => { state.repo = sel.value; render(); });
     document.querySelectorAll('#range button').forEach((b) => b.addEventListener('click', () => {
       state.days = Number(b.dataset.days);
@@ -243,7 +252,7 @@
 
   // ---------- KPIs ----------
   function deltaText(cur, prev) {
-    if (prev === null) return { text: 'kein Vergleich möglich', cls: '' };
+    if (prev === null) return { text: 'im Zeitraum', cls: '' };
     const diff = cur - prev;
     if (!prev) return { text: diff ? `+${fmt(diff)} ggü. Vorperiode` : 'wie Vorperiode', cls: diff > 0 ? 'up' : '' };
     const pct = Math.round((diff / prev) * 100);
@@ -271,10 +280,10 @@
     const starsNow = sum(snap, 'stars');
     const starsThen = snapshotAt(repos, r.start, 'stars');
     const tiles = [
-      { label: 'Installationen', value: installs.cur, sub: `gesamt ${fmt(sum(snap, 'installs'))}` },
+      { label: 'Downloads', value: installs.cur, sub: `gesamt ${fmt(sum(snap, 'installs'))}` },
       { label: 'Update-Checks', value: updates.cur, sub: `gesamt ${fmt(sum(snap, 'update_checks'))}` },
       { label: 'Aufrufe', value: views.cur, ...deltaText(views.cur, views.prev) },
-      { label: 'Klone', value: clones.cur, ...deltaText(clones.cur, clones.prev) },
+      { label: 'Klone inkl. CI', value: clones.cur, ...deltaText(clones.cur, clones.prev) },
       { label: 'Sterne', value: starsNow, text: `${starsNow - starsThen >= 0 ? '+' : ''}${fmt(starsNow - starsThen)} im Zeitraum`, cls: starsNow > starsThen ? 'up' : '' },
     ];
     if (!state.repo) {
@@ -310,7 +319,7 @@
     drawChart('chart-downloads', {
       type: 'bar',
       data: { labels: span.map(shortDate), datasets: [
-        { label: 'Installationen', data: series('install'), backgroundColor: t.a1, borderRadius: 3 },
+        { label: 'Downloads', data: series('install'), backgroundColor: t.a1, borderRadius: 3 },
         { label: 'Update-Checks', data: series('update_check'), backgroundColor: t.a2, borderRadius: 3 },
         { label: 'Delta-Updates', data: series('delta_update'), backgroundColor: t.a3, borderRadius: 3 },
       ] },
@@ -348,7 +357,7 @@
     drawChart('chart-releases', {
       type: 'bar',
       data: { labels: order.map((o) => o.tag), datasets: [
-        { label: 'Installationen', data: pick(series('install')), backgroundColor: t.a1, borderRadius: 3 },
+        { label: 'Downloads', data: pick(series('install')), backgroundColor: t.a1, borderRadius: 3 },
         { label: 'Update-Checks', data: pick(series('update_check')), backgroundColor: t.a2, borderRadius: 3 },
         { label: 'Delta-Updates', data: pick(series('delta_update')), backgroundColor: t.a3, borderRadius: 3 },
       ] },
@@ -380,7 +389,7 @@
     const last = rows.map((r) => r.date).sort().pop();
     const agg = new Map();
     byRepo(rows).filter((r) => r.date === last).forEach((r) => {
-      const key = state.repo ? r[field] : r[field].replace(/^\/normannormalmann\//, '/');
+      const key = field === 'referrer' ? (REFERRER_ALIAS[r[field]] || r[field]) : state.repo ? r[field] : r[field].replace(/^\/normannormalmann\//, '/');
       const cur = agg.get(key) || { views: 0, visitors: 0 };
       agg.set(key, { views: cur.views + num(r.views), visitors: cur.visitors + num(r.visitors) });
     });
@@ -408,7 +417,7 @@
     rows.sort((a, b) => (typeof a[key] === 'number' ? a[key] - b[key] : String(a[key]).localeCompare(String(b[key]))) * dir);
     document.querySelectorAll('#table-repos th').forEach((th) => th.setAttribute('aria-sort', th.dataset.key === key ? (dir > 0 ? 'ascending' : 'descending') : 'none'));
     fillTable('table-repos', rows.map((x) => [
-      /^https:\/\//.test(x.url) ? el('a', { href: x.url, text: x.repo + (x.fork ? ' (Fork)' : '') }) : x.repo,
+      /^https:\/\//.test(x.url) ? el('a', { href: x.url, text: x.repo }) : x.repo,
       fmt(x.stars), fmt(x.views), fmt(x.clones), fmt(x.installs), fmt(x.update_checks), fmt(x.pull_requests), fmtDate(x.pushed),
     ]), 'Keine Repositories gefunden.');
   }

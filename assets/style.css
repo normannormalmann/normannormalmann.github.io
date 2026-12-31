@@ -1,3 +1,10 @@
+@font-face { font-family: "Inter"; font-weight: 400; font-display: swap; src: url("fonts/inter-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 500; font-display: swap; src: url("fonts/inter-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Inter"; font-weight: 600; font-display: swap; src: url("fonts/inter-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; font-display: swap; src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 600; font-display: swap; src: url("fonts/jetbrains-mono-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; font-display: swap; src: url("fonts/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; font-display: swap; src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2"); }
 /* Layout: one centered column, hero band, card grid for projects, two-column panels for charts. */
 :root {
   --bg: #f7f7fb;
@@ -8,6 +15,7 @@
   --accent: #7c3aed;
   --accent-2: #1f6feb;
   --accent-3: #f59e0b;
+  --on-accent: #fff;
   --accent-soft: rgba(124, 58, 237, 0.10);
   --good: #1a7f37;
   --bad: #cf222e;
@@ -29,6 +37,7 @@
     --accent: #a78bfa;
     --accent-2: #58a6ff;
     --accent-3: #fbbf24;
+    --on-accent: #16131f;
     --accent-soft: rgba(167, 139, 250, 0.14);
     --good: #3fb950;
     --bad: #f85149;
@@ -65,7 +74,7 @@ h3 { font-size: 1.1rem; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; }
 .btn { display: inline-block; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); text-decoration: none; font-weight: 500; }
 .btn:hover { border-color: var(--accent); }
-.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .hero-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 12px 0 0; }
 .hero-stats div { border-left: 2px solid var(--accent); padding-left: 12px; }
 .hero-stats dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
@@ -88,13 +97,15 @@ h3 { font-size: 1.1rem; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .spark { width: 100%; height: 36px; display: block; }
 
+.card .demo { font-size: 14px; font-weight: 500; }
+
 .toolbar { display: flex; flex-wrap: wrap; gap: 16px; align-items: end; }
 .field { display: grid; gap: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
 select { font: 15px var(--font-body); color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; min-width: 220px; max-width: 100%; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
 .seg button { font: 500 14px var(--font-body); color: var(--muted); background: none; border: 0; padding: 8px 12px; cursor: pointer; }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 
 .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: grid; gap: 2px; }
@@ -124,3 +135,14 @@ td.empty { text-align: left; color: var(--muted); }
 .faq li + li { margin-top: 6px; }
 
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 40px; }
+.footer-links { display: flex; gap: 16px; }
+.footer a { color: inherit; }
+
+#table-repos th:first-child, #table-repos td:first-child { min-width: 180px; }
+@media (max-width: 600px) {
+  .hero-inner { padding-block: 40px 28px; }
+  .panel { padding: 16px; }
+  .chart { height: 240px; }
+  .seg button { padding: 8px 10px; }
+  select { min-width: 0; width: 100%; }
+}

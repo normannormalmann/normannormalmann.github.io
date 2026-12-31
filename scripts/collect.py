@@ -1,4 +1,4 @@
-"""Collect GitHub statistics for all public repos and append them to CSV history files.
+"""Collect GitHub statistics for all public, non-fork repos and append them to CSV history files.
 
 GitHub keeps traffic data (views, clones, referrers) for 14 days only and exposes
 release downloads as running totals. Running this script daily turns both into a
@@ -151,7 +151,7 @@ def collect(today: str) -> tuple[dict[str, list[dict]], list[dict], list[str]]:
     infos, warnings = [], []
     user = api(f"users/{USER}")
     fresh["profile"].append({"date": today, "followers": user["followers"], "public_repos": user["public_repos"]})
-    repos = [r for r in api(f"users/{USER}/repos?per_page=100&type=owner") if not r["private"]]
+    repos = [r for r in api(f"users/{USER}/repos?per_page=100&type=owner") if not r["private"] and not r["fork"]]
     for repo in repos:
         name = repo["name"]
         assets = release_rows(name, today)

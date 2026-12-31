@@ -4,7 +4,7 @@ Persönliche Seite mit Projekten und Live-Statistik: **https://normannormalmann.
 
 ## Wie das Tracking funktioniert
 
-Der Workflow [`collect.yml`](.github/workflows/collect.yml) läuft jeden Morgen und ruft `scripts/collect.py` auf. Das Skript fragt die GitHub-API für alle öffentlichen Repos ab und schreibt die Werte in `data/`:
+Der Workflow [`collect.yml`](.github/workflows/collect.yml) läuft jeden Morgen und ruft `scripts/collect.py` auf. Das Skript fragt die GitHub-API für alle öffentlichen eigenen Repos (ohne Forks) ab und schreibt die Werte in `data/`:
 
 | Datei | Inhalt |
 |---|---|
